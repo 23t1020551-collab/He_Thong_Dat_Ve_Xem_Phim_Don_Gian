@@ -1,0 +1,1008 @@
+/* ==========================================================================
+   cinema.css — Giao diện "Cinema" (theo demo trong file Word)
+   --------------------------------------------------------------------------
+   BẢNG BIẾN MÀU (mục "Màu sắc") — mọi màu trong file này đều đi qua biến
+   dưới đây; KHÔNG dùng mã màu trực tiếp ngoài khối :root này. Vàng là màu
+   chủ đạo; xanh lá / đỏ / xanh dương chỉ điểm xuyết cho badge và thông báo.
+     --bg            #0b1226  nền trang (navy rất tối, như ảnh demo)
+     --bg-2          #0e1730  nền phụ (navbar gradient, footer)
+     --card          #1a2340  nền card
+     --card-2        #202a4d  nền header bảng / trạng thái nhấn
+     --border        #2a355e  viền card, bảng, navbar
+     --text          #ffffff  chữ chính
+     --muted         #aab3d0  chữ phụ (sáng hơn #94a3b8 cũ cho dễ đọc)
+     --yellow        #facc15  vàng chủ đạo (nút, tiêu đề, tổng tiền)
+     --yellow-hover  #eab308  vàng đậm hơn khi hover
+     --yellow-soft   rgba(250, 204, 21, 0.12)  nền vàng nhạt
+     --success       #22c55e  xanh lá — chỉ badge / thông báo thành công
+     --danger        #ef4444  đỏ — chỉ nút Xóa / Ngừng chiếu / lỗi
+     --info          #38bdf8  xanh dương — chỉ thông báo tin tức
+     --warning       #f59e0b  cam cảnh báo — chỉ điểm xuyết
+   Biến phụ (suy ra từ bảng trên, vẫn giữ 1 nguồn duy nhất):
+     --yellow-light  #fde047  vàng sáng (hover, chữ vàng nhạt trên nền tối)
+     --yellow-ring   rgba(250, 204, 21, 0.15)  vòng focus quanh input
+     --yellow-glow   rgba(250, 204, 21, 0.45)  hào quang ghế đang chọn
+   ========================================================================== */
+:root {
+    --bg: #0b1226;
+    --bg-2: #0e1730;
+    --card: #1a2340;
+    --card-2: #202a4d;
+    --border: #2a355e;
+    --text: #ffffff;
+    --muted: #aab3d0;
+    --yellow: #facc15;
+    --yellow-hover: #eab308;
+    --yellow-soft: rgba(250, 204, 21, 0.12);
+    --success: #22c55e;
+    --danger: #ef4444;
+    --info: #38bdf8;
+    --warning: #f59e0b;
+    /* Biến phụ */
+    --yellow-light: #fde047;
+    --yellow-ring: rgba(250, 204, 21, 0.15);
+    --yellow-glow: rgba(250, 204, 21, 0.45);
+    --input-bg: #232c4d;
+    --input-border: #2f3a63;
+    --placeholder: #6b7699;
+    --text-2: #e2e8f0;
+    --text-3: #cbd5e1;
+    --sold: #475569;
+    --hover-dark: #37436f;
+    --nav-1: #131b3a;
+    --table-hover: #1e2947;
+    --success-light: #86efac;
+    --success-text: #bbf7d0;
+    --danger-light: #fca5a5;
+    --danger-soft: #f87171;
+    --info-text: #bae6fd;
+    --shield-1: #1e3a8a;
+    --shield-2: #172554;
+    --shield-text: #93c5fd;
+    /* Ghi de bang mau Bootstrap de cac class btn, text, bg, alert trong
+       JSP tu doi sang dung tong navy + vang (JSP khong chua ma mau nao). */
+    --bs-warning: #facc15;
+    --bs-warning-rgb: 250, 204, 21;
+    --bs-danger: #ef4444;
+    --bs-danger-rgb: 239, 68, 68;
+    --bs-success: #22c55e;
+    --bs-success-rgb: 34, 197, 94;
+    --bs-info: #38bdf8;
+    --bs-info-rgb: 56, 189, 248;
+    --bs-body-bg: #0b1226;
+    --bs-body-color: #ffffff;
+    --bs-border-color: #2a355e;
+    --bs-secondary-color: #aab3d0;
+    --bs-link-color: #facc15;
+    --bs-link-hover-color: #fde047;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+}
+
+a { color: var(--yellow); text-decoration: none; }
+a:hover { color: var(--yellow-light); }
+.text-muted-cinema { color: var(--muted) !important; }
+.text-gold { color: var(--yellow) !important; }
+
+/* ==========================================================================
+   Ghi đè Bootstrap — mọi class màu Bootstrap dùng trong JSP đều về palette
+   ========================================================================== */
+/* Card Bootstrap (admin dùng class "card" trần): nền tối, viền, bo 12px. */
+.card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+a.card { color: var(--text); }
+a.card:hover { border-color: var(--border); } /* card thường không nhấc lên;
+    chỉ card phim / món ăn bấm được mới có hiệu ứng hover (xem .movie-card) */
+
+/* Bảng Bootstrap (admin dùng "table table-striped table-hover" trần). */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-striped-color: var(--text);
+    --bs-table-hover-bg: var(--table-hover);
+    --bs-table-hover-color: var(--text);
+    color: var(--text);
+    margin-bottom: 0;
+}
+.table thead th {
+    background-color: var(--card-2);
+    color: var(--yellow-light);
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+}
+.table tbody td { border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+/* Form Bootstrap (admin dùng "form-control" / "form-select" trần). */
+.form-control,
+.form-select {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+}
+.form-control::placeholder { color: var(--placeholder); }
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--input-bg);
+    color: var(--text);
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px var(--yellow-ring);
+    outline: none;
+}
+.form-select option { background-color: var(--input-bg); color: var(--text); }
+.form-label { color: var(--muted); }
+.form-control.is-invalid,
+.was-validated .form-control:invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+.invalid-feedback { color: var(--danger-light); }
+.form-check-input { accent-color: var(--yellow); }
+.form-check-input:checked {
+    background-color: var(--yellow);
+    border-color: var(--yellow);
+}
+.form-check-input:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px var(--yellow-ring);
+}
+.img-thumbnail {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+/* Nút Bootstrap dùng trong JSP: btn-warning = nút vàng chính,
+   btn-danger = chỉ nút Xóa / Ngừng chiếu / Hủy đơn (đúng ngữ nghĩa cũ). */
+.btn-warning {
+    background-color: var(--yellow);
+    background-image: linear-gradient(180deg, var(--yellow-light), var(--yellow));
+    color: var(--bg);
+    font-weight: 700;
+    border: 1px solid var(--yellow);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(250, 204, 21, 0.25);
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.btn-warning:hover, .btn-warning:focus {
+    background-color: var(--yellow-hover);
+    background-image: linear-gradient(180deg, var(--yellow), var(--yellow-hover));
+    color: var(--bg);
+    border-color: var(--yellow-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(250, 204, 21, 0.35);
+}
+.btn-warning:disabled, .btn-warning.disabled {
+    background-color: var(--sold);
+    background-image: none;
+    border-color: var(--sold);
+    color: var(--muted);
+    box-shadow: none;
+    transform: none;
+    opacity: 0.7;
+}
+.btn-danger {
+    background-color: var(--danger);
+    border-color: var(--danger);
+    color: var(--text);
+    border-radius: 10px;
+    font-weight: 600;
+}
+.btn-danger:hover, .btn-danger:focus {
+    background-color: var(--danger);
+    border-color: var(--danger);
+    color: var(--text);
+    filter: brightness(0.88);
+}
+.btn-outline-warning {
+    background-color: transparent;
+    color: var(--yellow);
+    font-weight: 600;
+    border: 1px solid var(--yellow);
+    border-radius: 10px;
+}
+.btn-outline-warning:hover {
+    background-color: var(--yellow);
+    color: var(--bg);
+    border-color: var(--yellow);
+}
+/* btn-outline-secondary trong JSP là nút phụ "Quay lại..." -> nút ghost. */
+.btn-outline-secondary {
+    background-color: transparent;
+    color: var(--text);
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.btn-outline-secondary:hover {
+    background-color: transparent;
+    color: var(--text);
+    border-color: var(--yellow);
+}
+
+/* Chữ / nền / viền Bootstrap dùng trong JSP. */
+.text-warning { color: var(--yellow) !important; }
+.text-muted { color: var(--muted) !important; }
+.text-success { color: var(--success) !important; }
+.text-danger { color: var(--danger-soft) !important; }
+.bg-warning { background-color: var(--yellow) !important; }
+.bg-success { background-color: var(--success) !important; }
+.bg-danger { background-color: var(--danger) !important; }
+.bg-secondary { background-color: var(--sold) !important; }
+.border-warning { border-color: var(--yellow) !important; }
+/* Badge trạng thái: chữ tối trên nền vàng / xanh lá cho đủ tương phản,
+   chữ trắng trên nền đỏ, chữ trắng trên nền xám. */
+.badge.bg-warning, .badge.bg-success { color: var(--bg) !important; }
+.badge.bg-danger { color: var(--text) !important; }
+.badge.bg-secondary { color: var(--text) !important; }
+
+/* Thông báo: nền mờ cùng tông, chữ sáng — không dùng nền pastel sáng của Bootstrap. */
+.alert { border-radius: 10px; }
+.alert-danger {
+    background-color: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: var(--danger-light);
+}
+.alert-success {
+    background-color: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: var(--success-text);
+}
+.alert-info {
+    background-color: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: var(--info-text);
+}
+
+/* ---------- Navbar ---------- */
+.cinema-navbar {
+    background-image: linear-gradient(90deg, var(--nav-1), var(--bg-2));
+    background-color: var(--nav-1);
+    min-height: 56px;
+    border-bottom: 1px solid var(--border);
+}
+.cinema-navbar .navbar-brand {
+    color: var(--yellow);
+    font-weight: 800;
+    font-size: 1.25rem;
+}
+.cinema-navbar .navbar-brand:hover { color: var(--yellow-light); }
+.cinema-navbar .nav-link {
+    color: var(--text-2);
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    padding-bottom: 0.3rem;
+}
+.cinema-navbar .nav-link:hover { color: var(--yellow); }
+.cinema-navbar .nav-link.active {
+    color: var(--yellow);
+    border-bottom-color: var(--yellow);
+}
+.cinema-navbar .navbar-toggler { border-color: var(--border); }
+.cinema-navbar .navbar-toggler:focus { box-shadow: 0 0 0 3px var(--yellow-ring); }
+/* Icon hamburger trắng (Bootstrap mặc định là vạch tối, chìm trên nền navy). */
+.cinema-navbar .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 0.85)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+.cinema-search {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 0.375rem 1rem;
+    width: 260px;
+    max-width: 100%;
+}
+.cinema-search::placeholder { color: var(--placeholder); }
+.cinema-search:focus {
+    background-color: var(--input-bg);
+    color: var(--text);
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px var(--yellow-ring);
+    outline: none;
+}
+.avatar-circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background-color: var(--yellow);
+    color: var(--bg);
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---------- Nút ---------- */
+.btn-gold {
+    background-color: var(--yellow);
+    background-image: linear-gradient(180deg, var(--yellow-light), var(--yellow));
+    color: var(--bg);
+    font-weight: 700;
+    border: 1px solid var(--yellow);
+    border-radius: 10px;
+    padding: 0.5rem 1.25rem;
+    box-shadow: 0 4px 14px rgba(250, 204, 21, 0.25);
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.btn-gold:hover, .btn-gold:focus {
+    background-color: var(--yellow-hover);
+    background-image: linear-gradient(180deg, var(--yellow), var(--yellow-hover));
+    color: var(--bg);
+    border-color: var(--yellow-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(250, 204, 21, 0.35);
+}
+.btn-gold:disabled, .btn-gold.disabled {
+    background-color: var(--sold);
+    background-image: none;
+    border-color: var(--sold);
+    color: var(--muted);
+    box-shadow: none;
+    transform: none;
+    opacity: 0.7;
+    pointer-events: none;
+}
+/* Nút phụ ghost: nền trong suốt, viền xám-navy, chữ trắng; hover viền vàng. */
+.btn-ghost {
+    background-color: transparent;
+    color: var(--text);
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.5rem 1.25rem;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+.btn-ghost:hover, .btn-ghost:focus {
+    background-color: transparent;
+    color: var(--text);
+    border-color: var(--yellow);
+}
+.btn-outline-gold {
+    background-color: transparent;
+    color: var(--yellow);
+    font-weight: 600;
+    border: 1px solid var(--yellow);
+    border-radius: 10px;
+    padding: 0.5rem 1.25rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn-outline-gold:hover {
+    background-color: var(--yellow);
+    color: var(--bg);
+    border-color: var(--yellow);
+}
+/* Nút nguy hiểm (Xóa / Ngừng chiếu / Ngừng kinh doanh): chỉ dùng ở đúng chỗ đó. */
+.btn-danger-cinema {
+    background-color: var(--danger);
+    color: var(--text);
+    border: 1px solid var(--danger);
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.5rem 1.25rem;
+}
+.btn-danger-cinema:hover, .btn-danger-cinema:focus {
+    background-color: var(--danger);
+    color: var(--text);
+    filter: brightness(0.88);
+}
+.btn-dark-cinema {
+    background-color: var(--border);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-weight: 600;
+}
+.btn-dark-cinema:hover { background-color: var(--hover-dark); color: var(--text); }
+
+/* ---------- Card / tiêu đề mục ---------- */
+.card-cinema {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.section-title {
+    color: var(--text);
+    font-weight: 700;
+    text-transform: uppercase;
+    border-left: 3px solid var(--yellow);
+    padding-left: 0.6rem;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+/* Tiêu đề căn giữa (trang chọn ghế / chọn món ăn): bỏ vạch vàng bên trái. */
+.section-title--center { border-left: none; padding-left: 0; }
+.card-title-gold {
+    color: var(--yellow);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 1.05rem;
+}
+
+/* ---------- Form ---------- */
+.form-control-cinema,
+.form-select-cinema {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    width: 100%;
+}
+.form-control-cinema::placeholder { color: var(--placeholder); }
+.form-control-cinema:focus,
+.form-select-cinema:focus {
+    background-color: var(--input-bg);
+    color: var(--text);
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px var(--yellow-ring);
+    outline: none;
+}
+.form-select-cinema option { background-color: var(--input-bg); color: var(--text); }
+.form-label-cinema { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.35rem; }
+/* Lỗi nhập liệu: viền + chữ đỏ, không đổi nền input. */
+.form-control-cinema.is-invalid,
+.form-select-cinema.is-invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+.field-error { color: var(--danger-light); font-size: 0.9rem; }
+input[type="date"].form-control-cinema::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+
+/* ---------- Filter bar (viền vàng, như ảnh trang chủ) ---------- */
+.filter-bar {
+    border: 1px solid var(--yellow);
+    border-radius: 8px;
+    padding: 0.6rem;
+    background-color: var(--card);
+    max-width: 920px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ---------- Lưới poster phim ---------- */
+.movie-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    height: 100%;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.movie-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--yellow);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+.movie-card .poster-img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    display: block;
+    border-radius: 12px 12px 0 0;
+    transition: transform 0.2s ease;
+}
+.movie-card:hover .poster-img { transform: scale(1.03); }
+.movie-card .movie-name {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--text);
+    transition: color 0.15s ease;
+}
+.movie-card:hover .movie-name { color: var(--yellow); }
+.movie-card .movie-meta {
+    padding: 0 0.5rem 0.7rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* ---------- Chi tiết phim ---------- */
+.movie-title {
+    color: var(--yellow);
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.badge-cinema {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+}
+.info-row {
+    display: flex;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.info-row .info-label { color: var(--muted); width: 130px; flex-shrink: 0; }
+.info-row .info-value { color: var(--text); }
+
+/* ---------- Ghế (giữ đúng ngữ nghĩa demo) ---------- */
+.countdown-bar {
+    background-color: var(--yellow);
+    background-image: linear-gradient(90deg, var(--yellow-light), var(--yellow));
+    color: var(--bg);
+    font-weight: 700;
+    text-align: center;
+    border-radius: 8px;
+    padding: 0.6rem;
+    box-shadow: 0 4px 14px rgba(250, 204, 21, 0.25);
+}
+.screen-bar {
+    background-color: var(--border);
+    color: var(--text-3);
+    text-align: center;
+    letter-spacing: 0.35em;
+    border-radius: 0 0 12px 12px;
+    padding: 0.4rem;
+    font-size: 0.85rem;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+}
+.seat-map { display: flex; flex-direction: column; gap: 0.5rem; align-items: center; }
+.seat-row { display: flex; gap: 0.5rem; align-items: center; }
+.seat-row-label { width: 1.2rem; color: var(--muted); text-align: center; font-size: 0.9rem; }
+.seat { display: inline-block; cursor: pointer; margin: 0; }
+.seat input { position: absolute; opacity: 0; pointer-events: none; }
+.seat .seat-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px; height: 38px;
+    border-radius: 6px;
+    background-color: var(--text);
+    color: var(--bg);
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: 1px solid var(--text-3);
+    transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+.seat-vip .seat-box { background-color: var(--yellow); border-color: var(--yellow); }
+.seat-selected .seat-box {
+    background-color: var(--yellow-light);
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--yellow), 0 0 14px var(--yellow-glow);
+}
+.seat-sold { cursor: not-allowed; }
+.seat-sold .seat-box { background-color: var(--sold); border-color: var(--sold); color: var(--muted); }
+.seat-legend { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; color: var(--text-3); font-size: 0.9rem; }
+.seat-legend .swatch {
+    display: inline-block; width: 16px; height: 16px;
+    border-radius: 4px; vertical-align: -3px; margin-right: 0.35rem;
+}
+.swatch-normal { background-color: var(--text); }
+.swatch-vip { background-color: var(--yellow); }
+.swatch-selected { background-color: var(--yellow-light); border: 1px solid var(--text); }
+.swatch-sold { background-color: var(--sold); }
+
+/* ---------- Steps thanh toán ---------- */
+.steps {
+    display: flex; justify-content: center; flex-wrap: wrap;
+    gap: 0.4rem 1.5rem; color: var(--muted); font-size: 0.95rem;
+}
+.steps .step.active { color: var(--yellow); font-weight: 700; }
+.steps .step.done { color: var(--success-light); }
+
+/* ---------- Bảng tối ---------- */
+.table-cinema { color: var(--text); }
+.table-cinema thead th {
+    background-color: var(--card-2);
+    color: var(--yellow-light);
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+}
+.table-cinema tbody td { border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table-cinema tbody tr:hover { background-color: var(--table-hover); }
+
+/* ---------- Auth split-card (ảnh 01, 02) ---------- */
+.auth-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.auth-brand {
+    background-color: var(--nav-1);
+    background-image: linear-gradient(160deg, var(--nav-1), var(--bg));
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    height: 100%;
+}
+.auth-shield {
+    width: 150px; height: 170px;
+    background: linear-gradient(180deg, var(--shield-1), var(--shield-2));
+    border-radius: 0 0 75px 75px / 0 0 90px 90px;
+    clip-path: polygon(50% 0, 100% 12%, 100% 55%, 50% 100%, 0 55%, 0 12%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--text); padding: 1rem 0.5rem;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+.auth-shield .shield-name { font-size: 0.6rem; letter-spacing: 0.05em; color: var(--shield-text); }
+.auth-shield .shield-mark { font-size: 2.6rem; font-weight: 900; color: var(--yellow); line-height: 1; }
+.auth-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+.auth-tabs a {
+    flex: 1; text-align: center; padding: 0.7rem 0;
+    color: var(--muted); font-weight: 700;
+    border-bottom: 3px solid transparent;
+}
+.auth-tabs a.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+.auth-tabs a:hover { color: var(--yellow); }
+
+/* ---------- Sidebar tài khoản (ảnh 14, 15) ---------- */
+.account-sidebar { padding: 1rem; }
+.account-sidebar a {
+    display: block; padding: 0.7rem 1rem;
+    border-radius: 8px; color: var(--text); font-weight: 600;
+}
+.account-sidebar a.active { background-color: var(--yellow); color: var(--bg); }
+.account-sidebar a:hover:not(.active) { background-color: var(--input-bg); color: var(--text); }
+.account-sidebar a.link-danger-cinema { color: var(--danger-soft); }
+
+/* ---------- Vé / QR ---------- */
+.ticket-card { border: 1px solid var(--yellow); }
+.qr-img {
+    background-color: var(--text);
+    padding: 10px;
+    border: 2px solid var(--yellow);
+    border-radius: 12px;
+    max-width: 100%;
+}
+.qr-box {
+    background-color: var(--text);
+    border: 2px solid var(--yellow);
+    border-radius: 12px;
+    padding: 12px;
+    display: inline-block;
+    box-shadow: 0 0 0 4px var(--yellow-soft), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.qr-box img { display: block; width: 260px; height: 260px; max-width: 100%; }
+/* Khối thông tin chuyển khoản dưới mã QR (trang thanh-toan-qr). */
+.qr-info-narrow { max-width: 420px; }
+.summary-total { color: var(--yellow); font-weight: 800; font-size: 1.5rem; }
+.summary-row {
+    display: flex; justify-content: space-between; gap: 1rem;
+    padding: 0.35rem 0; border-bottom: 1px dashed var(--border);
+}
+.summary-row:last-child { border-bottom: none; }
+
+/* ---------- Món ăn ---------- */
+.food-card { height: 100%; }
+.food-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--yellow);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+.qty-btn {
+    width: 30px; height: 30px;
+    background-color: var(--border); color: var(--text);
+    border: 1px solid var(--input-border); border-radius: 6px; font-weight: 700;
+}
+.qty-btn:hover { background-color: var(--hover-dark); }
+.qty-input {
+    width: 52px; text-align: center;
+    background-color: var(--input-bg); border: 1px solid var(--input-border);
+    color: var(--text); border-radius: 6px; padding: 0.2rem;
+}
+
+/* ---------- Phương thức thanh toán ---------- */
+.pay-option {
+    display: block; cursor: pointer;
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 8px; padding: 0.9rem 1rem; margin-bottom: 0.8rem;
+}
+.pay-option:hover { border-color: var(--yellow); }
+.pay-option input { accent-color: var(--yellow); }
+.pay-option:has(input:checked) { border-color: var(--yellow); background-color: var(--border); }
+
+/* ---------- Thông báo giữa trang ---------- */
+.notice-card { max-width: 560px; margin: 0 auto; text-align: center; padding: 2.5rem 2rem; }
+.notice-icon { font-size: 3rem; }
+
+/* ---------- Ảnh poster xem trước trong form admin ---------- */
+.poster-preview { max-height: 180px; }
+
+/* ---------- Footer ---------- */
+.cinema-footer {
+    background-color: var(--nav-1);
+    background-image: linear-gradient(90deg, var(--nav-1), var(--bg-2));
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    padding: 1.2rem 0;
+    margin-top: 3rem;
+}
+.cinema-footer strong { color: var(--yellow); }
+
+/* ---------- Bổ sung cho trang chọn ghế (bản đơn giản) ---------- */
+/* Ghế đang được người khác giữ: cam, không bấm được. */
+.seat-held { cursor: not-allowed; }
+.seat-held .seat-box { background-color: var(--warning); border-color: var(--warning); color: var(--text); }
+/* Ghế của tôi đã giữ: xanh lá, chọn sẵn. */
+.seat-mine .seat-box { background-color: var(--success); border-color: var(--success); color: var(--text); }
+/* Ghế đôi: viền vàng đậm để phân biệt với ghế thường. */
+.seat-couple .seat-box { border: 3px solid var(--yellow); }
+/* Ghế đang tick (checkbox được chọn) thì tô như ghế đang chọn. */
+.seat input:checked + .seat-box {
+    background-color: var(--yellow-light);
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--yellow), 0 0 14px var(--yellow-glow);
+    color: var(--bg);
+}
+/* Màu chú thích trong bảng legend của trang chọn ghế. */
+.swatch-held { background-color: var(--warning); }
+.swatch-mine { background-color: var(--success); }
+.swatch-couple { background-color: var(--text); border: 3px solid var(--yellow); }
+
+/* ==========================================================================
+   LÀM LẠI THEO ẢNH MẪU WORD (khách 01-15, admin 01-36) — chỉ phần nhìn.
+   ========================================================================== */
+
+/* Tiêu đề trang vàng, IN HOA, căn giữa (tiêu đề admin, tiêu đề vé). */
+.page-title-gold {
+    color: var(--yellow);
+    font-weight: 800;
+    text-transform: uppercase;
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Menu quản trị kiểu ngăn kéo admin (ảnh admin 03): mục tối, vạch chia,
+   mục hover viền vàng, mục đang chọn nền vàng chữ tối. */
+.admin-menu { padding: 0.5rem; }
+.admin-menu a {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    color: var(--text);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+}
+.admin-menu a:last-child { border-bottom: none; }
+.admin-menu a:hover { background-color: var(--input-bg); color: var(--yellow); }
+.admin-menu a.active { background-color: var(--yellow); color: var(--bg); }
+.admin-menu a .menu-arrow { color: var(--muted); font-weight: 700; }
+.admin-menu a:hover .menu-arrow, .admin-menu a.active .menu-arrow { color: inherit; }
+
+/* Trang đăng nhập/đăng ký (ảnh 01, 02): không navbar, card căn giữa màn hình. */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 2rem 0;
+}
+.auth-page .auth-card { max-width: 980px; width: 100%; }
+/* Mái chùa đỏ nhỏ trên khiên (gợi hình logo ĐH Khoa học Huế trong ảnh mẫu). */
+.auth-shield .shield-roof {
+    width: 0; height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-bottom: 12px solid var(--danger);
+    margin-bottom: 0.2rem;
+}
+/* Tên trường trong khiên: chữ trắng (ảnh mẫu), không vàng. */
+.auth-brand h2 { color: var(--text); }
+
+/* Nhóm suất chiếu theo ngày (ảnh 05): viên ngày + nút giờ. */
+.showtime-date {
+    display: inline-block;
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.45rem 1rem;
+    margin: 0 0.4rem 0.6rem 0;
+}
+.showtime-date.active {
+    background-color: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--bg);
+    font-weight: 700;
+}
+/* Nút giờ chiếu: nền tối, chữ trắng, giờ to; hover viền vàng. */
+.showtime-btn {
+    display: inline-block;
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    margin: 0 0.5rem 0.5rem 0;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1.25;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.showtime-btn:hover {
+    border-color: var(--yellow);
+    background-color: var(--border);
+    color: var(--text);
+}
+.showtime-btn small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+/* Form admin kiểu hộp thoại trong ảnh mẫu (ảnh admin 05): viền vàng,
+   tiêu đề vàng căn giữa, cột phải xem trước poster. */
+.form-card-gold { border: 1px solid var(--yellow); }
+.poster-frame {
+    border: 1px solid var(--yellow);
+    border-radius: 8px;
+    background-color: var(--input-bg);
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.poster-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Icon tick xanh trong thẻ thông báo thành công (ảnh 12). */
+.notice-icon--success { color: var(--success); }
+
+/* Icon đồng hồ cam trong thẻ chờ xác nhận chuyển khoản. */
+.notice-icon--warning { color: var(--warning); }
+
+/* Hàng cuối trang chọn ghế (ảnh 06): trái tên ghế đã chọn, phải tổng tiền + nút. */
+.seat-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+/* Poster trang chi tiết phim (ảnh 04): khung 2:3, bo góc. */
+.detail-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+}
+/* Poster nhỏ trong thẻ vé (ảnh 13). */
+.ticket-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+}
+
+/* Ô vuông nhỏ phân cách giữa các bước thanh toán (ảnh 08, 09). */
+.steps .step-sep {
+    display: inline-block;
+    width: 10px; height: 10px;
+    background-color: var(--info);
+    border-radius: 2px;
+    vertical-align: middle;
+    margin: 0 0.35rem;
+}
+
+/* Nut hamburger mo menu chuc nang admin (anh demo 03, goc trai navbar). */
+.btn-hamburger {
+    background: none;
+    border: none;
+    color: var(--yellow);
+    font-size: 1.6rem;
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+}
+.btn-hamburger:hover {
+    color: var(--yellow-light);
+}
+
+/* Ngan keo menu chuc nang admin (anh demo 03): truot ra tu trai,
+   nen xanh navy dam, chu trang; lop mo lam toi phan con lai cua trang. */
+.admin-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 300px;
+    max-width: 85vw;
+    height: 100vh;
+    background-color: #131b3a;
+    z-index: 1050;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+    padding: 1rem 0;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
+}
+.admin-drawer.mo {
+    transform: translateX(0);
+}
+.admin-drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+}
+.admin-drawer-title {
+    color: var(--yellow);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+.admin-drawer-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+}
+.admin-drawer a {
+    display: block;
+    padding: 0.8rem 1.5rem;
+    color: #fff;
+    text-decoration: none;
+    font-size: 1rem;
+}
+.admin-drawer a:hover {
+    background-color: var(--card);
+    color: var(--yellow);
+}
+.admin-drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1040;
+    display: none;
+}
+.admin-drawer-overlay.hien {
+    display: block;
+}
+
+/* In ve (trang thanh cong / chi tiet ve): an navbar, footer, nut bam;
+   nen trang, chu den de tiet kiem muc in. */
+@media print {
+    nav, footer, .btn, .no-print {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+    .card-cinema, .notice-card {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #999 !important;
+        box-shadow: none !important;
+    }
+    .text-gold, .card-title-gold, .page-title-gold {
+        color: #000 !important;
+    }
+}

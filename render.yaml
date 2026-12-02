@@ -1,0 +1,17 @@
+# Render Blueprint: khai bao service web de Render tu tao khi noi repo GitHub.
+# Cac bien moi truong JDBC_URL / DB_USER / DB_PASSWORD se duoc Render hoi
+# khi tao lan dau (sync: false) — dien thong tin DB TiDB Cloud vao do.
+# Co the bo qua file nay va tao Web Service thu cong tren dashboard Render.
+services:
+  - type: web
+    name: he-thong-dat-ve-xem-phim
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: JDBC_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
