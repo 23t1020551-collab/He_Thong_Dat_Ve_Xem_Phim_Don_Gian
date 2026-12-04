@@ -19,6 +19,10 @@
 <main class="container py-4">
     <div class="card card-cinema mx-auto p-4 text-center" style="max-width: 560px">
         <h1 class="page-title-gold">Quét mã để chuyển khoản</h1>
+        <%-- Thong bao khi thanh toan VNPay that bai roi quay ve day (param ?loi=...). --%>
+        <c:if test="${not empty param.loi}">
+            <div class="alert alert-danger text-start"><c:out value="${param.loi}"/></div>
+        </c:if>
         <c:choose>
             <c:when test="${laDonBanQuay}">
                 <p class="text-muted">Đơn bán tại quầy, mã hóa đơn: <strong>#${hoaDon.maHoaDon}</strong>.

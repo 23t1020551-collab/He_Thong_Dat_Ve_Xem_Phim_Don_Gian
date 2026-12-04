@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import model.DoanhThuTheoPhim;
+import model.DoanhThuTheoSuat;
+import model.GheTrongSuatChieu;
 import model.ThongKeTong;
 import utils.DBContext;
 
@@ -192,6 +194,152 @@ public class ThongKeDAO {
                     DoanhThuTheoPhim d = new DoanhThuTheoPhim();
                     d.setMaPhim(rs.getInt("ma_phim"));
                     d.setTenPhim(rs.getString("ten_phim"));
+                    d.setSoVe(rs.getInt("so_ve"));
+                    d.setDoanhThu(rs.getDouble("doanh_thu"));
+                    list.add(d);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // Ghe trong theo tung suat chieu (loc theo ngay chieu / phim / phong).
+    // tongGhe = so ghe cua phong; daBan = so ve DA THANH TOAN cua suat.
+    // Ghe dang giu tam 5 phut (tam_giu_ghe) CHUA tinh la da ban.
+    // Chu y: JOIN ghe x ve se nhan so dong (40 ghe x 5 ve = 200 dong) nen
+    // phai dem COUNT(DISTINCT ...) thi tongGhe / daBan moi dung.
+    public static List<GheTrongSuatChieu> getGheTrongTheoSuat(
+            Date tuNgay, Date denNgay, int maPhim, int maPhong) {
+        List<GheTrongSuatChieu> list = new ArrayList<>();
+
+        String dk = "";
+        if (tuNgay != null) {
+            dk += " AND s.ngay_chieu >= ?";
+        }
+        if (denNgay != null) {
+            dk += " AND s.ngay_chieu <= ?";
+        }
+        if (maPhim > 0) {
+            dk += " AND s.ma_phim = ?";
+        }
+        if (maPhong > 0) {
+            dk += " AND s.ma_phong = ?";
+        }
+
+        String sql = "SELECT s.ma_suat_chieu, p.ten_phim, s.ngay_chieu, "
+                + "s.gio_bat_dau, pc.ten_phong, r.ten_rap, "
+                + "COUNT(DISTINCT g.ma_ghe) AS tong_ghe, "
+                + "COUNT(DISTINCT v.ma_ve) AS da_ban "
+                + "FROM suat_chieu s "
+                + "JOIN phim p ON s.ma_phim = p.ma_phim "
+                + "JOIN phong_chieu pc ON s.ma_phong = pc.ma_phong "
+                + "JOIN rap_chieu r ON pc.ma_rap = r.ma_rap "
+                + "JOIN ghe g ON g.ma_phong = s.ma_phong "
+                + "LEFT JOIN ve v ON v.ma_suat_chieu = s.ma_suat_chieu "
+                + "AND v.ma_hoa_don IN (SELECT ma_hoa_don FROM hoa_don "
+                + "WHERE trang_thai_thanh_toan = 'DA_THANH_TOAN') "
+                + "WHERE 1 = 1" + dk
+                + " GROUP BY s.ma_suat_chieu, p.ten_phim, s.ngay_chieu, "
+                + "s.gio_bat_dau, pc.ten_phong, r.ten_rap "
+                + "ORDER BY s.ngay_chieu, s.gio_bat_dau";
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            // Thu tu tham so theo thu tu xuat hien trong SQL: ngay, phim, phong.
+            int idx = 1;
+            if (tuNgay != null) {
+                ps.setDate(idx++, tuNgay);
+            }
+            if (denNgay != null) {
+                ps.setDate(idx++, denNgay);
+            }
+            if (maPhim > 0) {
+                ps.setInt(idx++, maPhim);
+            }
+            if (maPhong > 0) {
+                ps.setInt(idx++, maPhong);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    GheTrongSuatChieu g = new GheTrongSuatChieu();
+                    g.setMaSuatChieu(rs.getInt("ma_suat_chieu"));
+                    g.setTenPhim(rs.getString("ten_phim"));
+                    g.setNgayChieu(rs.getDate("ngay_chieu"));
+                    g.setGioBatDau(rs.getTime("gio_bat_dau"));
+                    g.setTenPhong(rs.getString("ten_phong"));
+                    g.setTenRap(rs.getString("ten_rap"));
+                    g.setTongGhe(rs.getInt("tong_ghe"));
+                    g.setDaBan(rs.getInt("da_ban"));
+                    g.setConTrong(g.getTongGhe() - g.getDaBan());
+                    list.add(g);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // Doanh so theo tung suat chieu (chi tinh tien ve, chi ve DA THANH TOAN).
+    // Suat chua ban ve nao van hien voi soVe = 0, doanhThu = 0 (nho LEFT JOIN).
+    public static List<DoanhThuTheoSuat> getDoanhThuTheoSuat(
+            Date tuNgay, Date denNgay, int maPhim, int maPhong) {
+        List<DoanhThuTheoSuat> list = new ArrayList<>();
+
+        String dk = "";
+        if (tuNgay != null) {
+            dk += " AND s.ngay_chieu >= ?";
+        }
+        if (denNgay != null) {
+            dk += " AND s.ngay_chieu <= ?";
+        }
+        if (maPhim > 0) {
+            dk += " AND s.ma_phim = ?";
+        }
+        if (maPhong > 0) {
+            dk += " AND s.ma_phong = ?";
+        }
+
+        String sql = "SELECT s.ma_suat_chieu, p.ten_phim, s.ngay_chieu, "
+                + "s.gio_bat_dau, pc.ten_phong, r.ten_rap, "
+                + "COUNT(v.ma_ve) AS so_ve, "
+                + "IFNULL(SUM(v.gia_ve), 0) AS doanh_thu "
+                + "FROM suat_chieu s "
+                + "JOIN phim p ON s.ma_phim = p.ma_phim "
+                + "JOIN phong_chieu pc ON s.ma_phong = pc.ma_phong "
+                + "JOIN rap_chieu r ON pc.ma_rap = r.ma_rap "
+                + "LEFT JOIN ve v ON v.ma_suat_chieu = s.ma_suat_chieu "
+                + "AND v.ma_hoa_don IN (SELECT ma_hoa_don FROM hoa_don "
+                + "WHERE trang_thai_thanh_toan = 'DA_THANH_TOAN') "
+                + "WHERE 1 = 1" + dk
+                + " GROUP BY s.ma_suat_chieu, p.ten_phim, s.ngay_chieu, "
+                + "s.gio_bat_dau, pc.ten_phong, r.ten_rap "
+                + "ORDER BY s.ngay_chieu, s.gio_bat_dau";
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            int idx = 1;
+            if (tuNgay != null) {
+                ps.setDate(idx++, tuNgay);
+            }
+            if (denNgay != null) {
+                ps.setDate(idx++, denNgay);
+            }
+            if (maPhim > 0) {
+                ps.setInt(idx++, maPhim);
+            }
+            if (maPhong > 0) {
+                ps.setInt(idx++, maPhong);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DoanhThuTheoSuat d = new DoanhThuTheoSuat();
+                    d.setMaSuatChieu(rs.getInt("ma_suat_chieu"));
+                    d.setTenPhim(rs.getString("ten_phim"));
+                    d.setNgayChieu(rs.getDate("ngay_chieu"));
+                    d.setGioBatDau(rs.getTime("gio_bat_dau"));
+                    d.setTenPhong(rs.getString("ten_phong"));
+                    d.setTenRap(rs.getString("ten_rap"));
                     d.setSoVe(rs.getInt("so_ve"));
                     d.setDoanhThu(rs.getDouble("doanh_thu"));
                     list.add(d);

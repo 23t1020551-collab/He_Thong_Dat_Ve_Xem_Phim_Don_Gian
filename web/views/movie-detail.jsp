@@ -52,9 +52,16 @@
                     <c:if test="${not empty movie.gioiHanTuoi}">
                         <span class="badge-cinema">T${movie.gioiHanTuoi}</span>
                     </c:if>
-                    <%-- Chua co du lieu danh gia (bang danh_gia dang trong) nen chi ghi nhan,
-                         khong bia so diem ao. Khi co chuc nang danh gia se hien diem trung binh that. --%>
-                    <span class="badge-cinema">★ Chưa có đánh giá</span>
+                    <%-- Diem trung binh that tu bang danh_gia (0 luot thi ghi nhan,
+                         khong bia so diem ao). --%>
+                    <c:choose>
+                        <c:when test="${soLuotDanhGia > 0}">
+                            <span class="badge-cinema">★ <fmt:formatNumber value="${diemTrungBinh}" pattern="0.0"/> (${soLuotDanhGia} đánh giá)</span>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="badge-cinema">★ Chưa có đánh giá</span>
+                        </c:otherwise>
+                    </c:choose>
                     <c:choose>
                         <c:when test="${movie.trangThai == 'DANG_CHIEU'}">
                             <span class="badge-cinema">Đang chiếu</span>
@@ -157,6 +164,64 @@
     </c:choose>
     </div>
     </c:if>
+
+    <%-- Muc DANH GIA: liet ke danh gia cua phim (moi nhat len truoc).
+         Form gui danh gia chi hien cho KHACH_HANG da dang nhap; moi tai khoan
+         danh gia 1 phim toi da 1 lan (danh gia lai se cap nhat ban cu).
+         Khach chua dang nhap thay dong moi dang nhap; ADMIN / NHAN_VIEN
+         khong thay form (khong danh gia). --%>
+    <h2 class="section-title mt-4">ĐÁNH GIÁ</h2>
+    <c:choose>
+        <c:when test="${empty dsDanhGia}">
+            <p class="text-muted-cinema">Chưa có đánh giá nào cho phim này.</p>
+        </c:when>
+        <c:otherwise>
+            <c:forEach var="dg" items="${dsDanhGia}">
+                <div class="card card-cinema p-3 mb-3">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <strong class="text-gold">${dg.soSao}/5 ★</strong>
+                        <strong>${dg.hoTen}</strong>
+                        <span class="text-muted-cinema small"><fmt:formatDate value="${dg.ngayDanhGia}" pattern="dd/MM/yyyy HH:mm"/></span>
+                    </div>
+                    <p class="mb-0 mt-2">${dg.noiDung}</p>
+                </div>
+            </c:forEach>
+        </c:otherwise>
+    </c:choose>
+    <c:choose>
+        <c:when test="${not empty sessionScope.user and sessionScope.user.vaiTro == 'KHACH_HANG'}">
+            <div class="card card-cinema p-3">
+                <form method="post" action="${pageContext.request.contextPath}/danh-gia">
+                    <input type="hidden" name="maPhim" value="${movie.maPhim}">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label form-label-cinema" for="dg-sao">Số sao</label>
+                            <select class="form-select form-select-cinema" id="dg-sao" name="soSao">
+                                <option value="5" selected>5 sao — Rất hay</option>
+                                <option value="4">4 sao — Hay</option>
+                                <option value="3">3 sao — Bình thường</option>
+                                <option value="2">2 sao — Dở</option>
+                                <option value="1">1 sao — Rất dở</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label form-label-cinema" for="dg-nd">Nhận xét của bạn</label>
+                            <textarea class="form-control form-control-cinema" id="dg-nd" name="noiDung"
+                                      rows="2" maxlength="500" required
+                                      placeholder="Viết cảm nhận của bạn về phim này..."></textarea>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-gold w-100" type="submit">Gửi đánh giá</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </c:when>
+        <c:when test="${empty sessionScope.user}">
+            <p class="text-muted-cinema">Đăng nhập để đánh giá phim này.
+                <a href="${pageContext.request.contextPath}/login">Đăng nhập</a></p>
+        </c:when>
+    </c:choose>
 </main>
 <jsp:include page="/includes/footer.jsp"/>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

@@ -34,6 +34,10 @@ public class ThongKeServlet extends HttpServlet {
 
         request.setAttribute("tong", ThongKeDAO.getTong(tuNgay, denNgay, maPhim, maPhong));
         request.setAttribute("chiTiet", ThongKeDAO.getTheoPhim(tuNgay, denNgay, maPhim, maPhong));
+        // Ghe trong theo tung suat chieu + doanh so theo tung suat chieu
+        // (dung chung bo loc ngay/phim/phong o tren).
+        request.setAttribute("gheTrong", ThongKeDAO.getGheTrongTheoSuat(tuNgay, denNgay, maPhim, maPhong));
+        request.setAttribute("doanhThuSuat", ThongKeDAO.getDoanhThuTheoSuat(tuNgay, denNgay, maPhim, maPhong));
         request.setAttribute("tuNgay", tuNgay);
         request.setAttribute("denNgay", denNgay);
         request.setAttribute("maPhimChon", maPhim);

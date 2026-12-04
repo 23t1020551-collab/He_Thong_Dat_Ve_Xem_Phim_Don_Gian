@@ -3,6 +3,7 @@
 // Them ?ngay=yyyy-MM-dd de loc suat chieu theo ngay (nut ngay o muc LICH CHIEU).
 package controller;
 
+import dao.DanhGiaDAO;
 import dao.PhimDAO;
 import dao.SuatChieuDAO;
 import jakarta.servlet.ServletException;
@@ -59,6 +60,11 @@ public class MovieDetailServlet extends HttpServlet {
         request.setAttribute("suatChieu", suatChieu);
         request.setAttribute("dsNgay", SuatChieuDAO.getNgayChieu(id, 0));
         request.setAttribute("ngayChon", ngayChon);
+        // Danh gia phim: danh sach + diem trung binh + so luot danh gia.
+        request.setAttribute("dsDanhGia", DanhGiaDAO.getByPhim(id));
+        double[] diem = DanhGiaDAO.getDiemTrungBinh(id);
+        request.setAttribute("diemTrungBinh", diem[0]);
+        request.setAttribute("soLuotDanhGia", (int) diem[1]);
         request.getRequestDispatcher("/views/movie-detail.jsp").forward(request, response);
     }
 

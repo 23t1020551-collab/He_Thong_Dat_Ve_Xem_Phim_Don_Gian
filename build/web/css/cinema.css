@@ -1006,3 +1006,108 @@ input[type="date"].form-control-cinema::-webkit-calendar-picker-indicator { filt
         color: #000 !important;
     }
 }
+
+/* Chatbox hoi dap: nut tron vang goc duoi-phai + khung chat.
+   Khung mac dinh an (display none), bam nut thi them class "mo" de hien. */
+.chatbox-nut {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1050;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #facc15;
+    color: #0b1226;
+    font-size: 26px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+}
+.chatbox-khung {
+    position: fixed;
+    right: 18px;
+    bottom: 84px;
+    z-index: 1050;
+    width: 320px;
+    max-width: calc(100vw - 36px);
+    background: #1a2340;
+    border: 1px solid #2a355e;
+    border-radius: 12px;
+    overflow: hidden;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.chatbox-khung.mo {
+    display: block;
+}
+.chatbox-tieu-de {
+    background: #facc15;
+    color: #0b1226;
+    font-weight: bold;
+    padding: 10px 14px;
+}
+.chatbox-tin-nhan {
+    height: 260px;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.chatbox-goi-y {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px 8px;
+}
+.chatbox-goi-y button {
+    background: #131b3a;
+    color: #facc15;
+    border: 1px solid #2a355e;
+    border-radius: 16px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+.bong-bong {
+    max-width: 85%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+.bong-bong.bot {
+    background: #131b3a;
+    color: #fff;
+    align-self: flex-start;
+}
+.bong-bong.user {
+    background: #facc15;
+    color: #0b1226;
+    align-self: flex-end;
+}
+.chatbox-nhap {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    border-top: 1px solid #2a355e;
+}
+.chatbox-nhap input {
+    flex: 1;
+    min-width: 0;
+    background: #0b1226;
+    color: #fff;
+    border: 1px solid #2a355e;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+.chatbox-nhap button {
+    background: #facc15;
+    color: #0b1226;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: bold;
+    cursor: pointer;
+}

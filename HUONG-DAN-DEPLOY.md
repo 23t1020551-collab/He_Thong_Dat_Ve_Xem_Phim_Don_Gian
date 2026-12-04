@@ -48,12 +48,24 @@ miễn phí vĩnh viễn, **không cần thẻ tín dụng**.
 ### B2. Đưa dữ liệu lên TiDB Cloud
 
 Dùng MySQL Workbench (hoặc DBeaver) kết nối tới host TiDB vừa tạo
-(nhớ bật SSL), rồi chạy lần lượt các file SQL như khi làm ở localhost:
+(nhớ bật SSL), hoặc dán từng file vào TiDB SQL Editor rồi bấm Run —
+rồi chạy lần lượt các file SQL như khi làm ở localhost:
 
 1. `dat_ve_xem_phim.sql` (dữ liệu gốc của bạn)
 2. `THEM-DU-LIEU-MOI.sql` (thêm rạp/phim/suất chiếu — nếu chưa chạy ở local)
 3. `THEM-MON-AN.sql` (9 món bắp nước — nếu chưa chạy ở local)
 4. `SUA-POSTER.sql` (sửa đường dẫn poster — nếu chưa chạy ở local)
+5. `TAO-NHAN-VIEN.sql` (thêm vai trò NHAN_VIEN + tài khoản nhân viên
+   `nhanvien@cinema.local` + tài khoản "Khách vãng lai" cho bán vé tại quầy —
+   thiếu file này thì đăng nhập nhân viên và bán vé tại quầy trên link
+   public sẽ không chạy được)
+6. `THEM-SUAT-CHIEU-THEM.sql` (14 suất chiếu ngày 03–05/12, tổng 35 suất)
+
+Kiểm chứng sau khi chạy xong (trong SQL Editor): `SELECT COUNT(*) FROM phim;`
+phải ra **8**, `SELECT COUNT(*) FROM suat_chieu;` phải ra **35**.
+Lưu ý: TiDB bắt đầu từ số liệu gốc (440.000đ / 3 hóa đơn / 5 vé), không phải
+1.415.000đ như máy local của bạn — vì file export gốc chưa có các vé bạn
+đặt thử ngày 30/11–01/12. Đó là số đúng, khớp với kịch bản demo.
 
 Nếu Workbench báo lỗi ở câu SQL nào thì chụp màn hình gửi mình, đừng cố sửa.
 
@@ -62,10 +74,19 @@ Nếu Workbench báo lỗi ở câu SQL nào thì chụp màn hình gửi mình,
 1. Tạo repo mới trên GitHub (đặt Private cũng được, Render đọc được repo
    private khi bạn cho phép).
 2. Trong NetBeans: **Clean and Build** để có file
-   `dist/He_Thong_Dat_Ve_Xem_Phim.war` mới nhất.
+   `dist/He_Thong_Dat_Ve_Xem_Phim.war` mới nhất — **bắt buộc làm bước này**,
+   vì file WAR cũ trong thư mục `dist/` là từ 30/11, chưa có các phần làm
+   ngày 01/12 (trang chủ admin, nhân viên, VietQR, bán vé tại quầy...), và
+   file zip bạn tải về không chứa sẵn file WAR nào. Dockerfile sẽ copy
+   đúng file WAR này nên push WAR cũ là link public sẽ chạy bản cũ.
+   Làm từ bản project mới nhất (zip 13:20 ngày 01/12, đã có `DBContext`
+   đọc biến môi trường), đừng push từ thư mục project cũ của bạn — bản
+   đó vẫn còn `DBContext` ghi cứng localhost nên lên Render sẽ không
+   nối được TiDB.
 3. Push toàn bộ project lên repo, **gồm cả file `dist/*.war`** (Dockerfile
    trong project sẽ copy file WAR này). Nhớ kiểm tra: trong repo phải có
-   `Dockerfile` và `render.yaml` ở thư mục gốc.
+   `Dockerfile` và `render.yaml` ở thư mục gốc, và `dist/` có file WAR
+   vừa build xong (kiểm tra ngày giờ file WAR là hôm nay).
 4. **Không** ghi mật khẩu DB thật vào code — mật khẩu chỉ đặt ở biến môi
    trường trên Render (xem B4). Code trong project đã đọc DB từ biến môi
    trường `JDBC_URL` / `DB_USER` / `DB_PASSWORD`, không có thì tự về

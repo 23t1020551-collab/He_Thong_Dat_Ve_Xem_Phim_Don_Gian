@@ -69,8 +69,18 @@
                     </c:if>
                     <label class="pay-option">
                         <input type="radio" name="phuongThuc" value="CHUYEN_KHOAN"<c:if test="${empty sessionScope.banVeQuay}"> checked</c:if>>
-                        Chuyển khoản
-                        <span class="text-muted-cinema small d-block">Quét mã VietQR ở bước sau để chuyển khoản</span>
+                        <%-- Khach online thanh toan tu dong qua VNPay Sandbox;
+                             ban tai quay van chuyen khoan VietQR nhu cu. --%>
+                        <c:choose>
+                            <c:when test="${empty sessionScope.banVeQuay}">
+                                Chuyển khoản qua VNPay (Sandbox — thẻ test, không trừ tiền thật)
+                                <span class="text-muted-cinema small d-block">Thanh toán tự động, đơn xác nhận ngay khi VNPay báo thành công</span>
+                            </c:when>
+                            <c:otherwise>
+                                Chuyển khoản
+                                <span class="text-muted-cinema small d-block">Quét mã VietQR ở bước sau để chuyển khoản</span>
+                            </c:otherwise>
+                        </c:choose>
                     </label>
 
                     <div class="d-flex flex-wrap gap-2 mt-3">

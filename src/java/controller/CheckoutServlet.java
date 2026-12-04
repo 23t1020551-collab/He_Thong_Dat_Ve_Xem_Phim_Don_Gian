@@ -73,6 +73,9 @@ public class CheckoutServlet extends HttpServlet {
             if (dsVe == null || dsVe.isEmpty()) {
                 throw new Exception("Đặt vé thất bại. Vui lòng thử lại.");
             }
+            // Ghi nho co phai ban tai quay khong TRUOC khi xoa co khoi session
+            // (can de quyet dinh chuyen sang VNPay hay VietQR o duoi).
+            boolean laBanQuay = BanQuayHelper.dangBanQuay(session);
             // Dat ve xong: xoa ghe + mon an khoi session, luu ma hoa don vua tao
             // de trang thanh cong hien thi.
             session.removeAttribute("maSuatChieu");
@@ -81,11 +84,20 @@ public class CheckoutServlet extends HttpServlet {
             session.removeAttribute("banVeQuay"); // Ket thuc luot ban quay.
             int maHoaDon = dsVe.get(0).getMaHoaDon();
             session.setAttribute("maHoaDonMoi", maHoaDon);
-            // Chuyen khoan: sang trang quet ma VietQR (don dang CHO_THANH_TOAN).
+            // Chuyen khoan:
+            // - Khach dat ONLINE: sang cong VNPay Sandbox de thanh toan tu dong
+            //   (don tu xac nhan khi VNPay bao thanh cong, khong can nhan vien).
+            // - Ban ve TAI QUAY: giu trang quet ma VietQR nhu cu (nhan vien
+            //   xac nhan da nhan tien roi moi in ve).
             // Tien mat: ve thang trang thanh cong nhu cu.
             if ("CHUYEN_KHOAN".equals(phuongThuc)) {
-                response.sendRedirect(request.getContextPath()
-                        + "/cho-chuyen-khoan?maHoaDon=" + maHoaDon);
+                if (laBanQuay) {
+                    response.sendRedirect(request.getContextPath()
+                            + "/cho-chuyen-khoan?maHoaDon=" + maHoaDon);
+                } else {
+                    response.sendRedirect(request.getContextPath()
+                            + "/vnpay-pay?maHoaDon=" + maHoaDon);
+                }
             } else {
                 response.sendRedirect(request.getContextPath() + "/thanh-cong");
             }

@@ -108,3 +108,6 @@
         }
     </script>
 </c:if>
+<%-- Chatbox hoi dap (nut tron vang goc duoi-phai, co tren moi trang
+     nho navbar duoc include chung). --%>
+<jsp:include page="/includes/chatbox.jsp"/>

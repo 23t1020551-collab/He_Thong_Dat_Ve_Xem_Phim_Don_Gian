@@ -20,7 +20,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
-import java.sql.Date;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -45,10 +44,14 @@ public class BanVeQuayServlet extends HttpServlet {
         request.getSession(false).removeAttribute("banVeQuay");
 
         // Chi ban suat tu hom nay tro di (suat da qua ngay thi khong ban nua).
-        Date homNay = new Date(System.currentTimeMillis());
+        // So sanh theo NGAY (LocalDate), khong so sanh kieu Date co gio:
+        // new java.sql.Date(now) van giu gio hien tai (vi du 13:18) nen suat
+        // chieu ngay hom nay (luu dang DATE = 00:00) bi coi la "da qua" va
+        // bien mat khoi danh sach — do la loi khien Avatar 3 chi hien 1 suat.
+        java.time.LocalDate homNay = java.time.LocalDate.now();
         List<SuatChieu> dsSuatTuNay = new ArrayList<>();
         for (SuatChieu s : SuatChieuDAO.getAll()) {
-            if (s.getNgayChieu() != null && !s.getNgayChieu().before(homNay)) {
+            if (s.getNgayChieu() != null && !s.getNgayChieu().toLocalDate().isBefore(homNay)) {
                 dsSuatTuNay.add(s);
             }
         }

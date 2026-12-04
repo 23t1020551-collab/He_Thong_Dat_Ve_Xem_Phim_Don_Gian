@@ -32,6 +32,8 @@ Chạy 3 file sau 1 lần trong phpMyAdmin (tab SQL, chọn database `dat_ve_xem
 - `TAO-NHAN-VIEN.sql` — thêm vai trò `NHAN_VIEN` vào cột `vai_tro` của bảng
   `tai_khoan` + tạo tài khoản nhân viên mẫu `nhanvien@cinema.local` / `123456`
   + tạo tài khoản **Khách vãng lai** (đơn bán tại quầy ghi vào tài khoản này).
+- `THEM-SUAT-CHIEU-THEM.sql` (không bắt buộc) — thêm 14 suất chiếu ngày
+  03–05/12 (mỗi phim 2 suất) để danh sách suất chiếu đỡ thưa sau ngày 02/12.
 
 ## 3. Luồng chạy thử
 
@@ -44,13 +46,16 @@ Trang gốc tự chuyển sang `/movies`.
    bấm +/− chọn món, hoặc **Bỏ qua**) → Xác nhận: xem tóm tắt vé + món ăn,
    chọn phương thức thanh toán — **khách đặt online chỉ có chuyển khoản**
    (không có tiền mặt; `CheckoutServlet` chặn cả khi gọi POST trực tiếp):
-   - **Chuyển khoản** → trang **quét mã VietQR** (số tiền + nội dung
-     `DATVE<mã hóa đơn>` điền sẵn) → bấm **Tôi đã chuyển khoản** → trang
-     thành công hiện **Chờ xác nhận chuyển khoản**; nhân viên đối soát rồi
-     bấm **Xác nhận đã nhận tiền** ở trang nhân viên `/nhan-vien/hoa-don`
-     (quản trị cũng xác nhận được ở `/admin/hoa-don`) thì đơn thành
-     **Đã thanh toán**, khách thấy ngay trên **Lịch sử** đặt vé.
-   Thông tin ngân hàng nhận tiền sửa ở `utils/ThanhToanConfig.java`
+   - **Chuyển khoản qua VNPay (Sandbox)** → chuyển sang trang thanh toán
+     VNPay, dùng **thẻ test NCB** (`9704198526191432198` / `NGUYEN VAN A` /
+     `07/15` / OTP `123456` — không trừ tiền thật) → đơn tự thành
+     **Đã thanh toán** ngay khi VNPay báo thành công, không cần nhân viên
+     xác nhận. Xem `HUONG-DAN-VNPAY-SANDBOX.md` để đăng ký mã merchant
+     test của riêng bạn (`utils/VNPayConfig.java` đang để placeholder).
+     Nếu thanh toán thất bại thì quay về trang VietQR để thử lại.
+   - **Bán tại quầy** (nhân viên) vẫn quét mã VietQR như cũ, xem mục
+     Nhân viên bên dưới.
+   Thông tin ngân hàng nhận tiền VietQR sửa ở `utils/ThanhToanConfig.java`
    (ngân hàng, số tài khoản, tên chủ tài khoản — đang để số demo).
 4. Xem lại vé ở **Lịch sử** và **Chi tiết vé** (cả 2 trang đều có nút
    **In vé**); sửa thông tin ở **Hồ sơ**.
@@ -67,7 +72,7 @@ Tài khoản thử:
 - `/admin/suat-chieu` — thêm, xóa suất chiếu.
 - `/admin/mon-an` — thêm, sửa, ngừng bán / bán lại món ăn.
 - `/admin/ma-giam-gia` — thêm, sửa, tắt / bật lại mã giảm giá.
-- `/admin/thong-ke` — thống kê doanh thu theo phim, lọc theo khoảng ngày / phim / phòng chiếu, có nút xuất file Excel.
+- `/admin/thong-ke` — thống kê doanh thu theo phim, lọc theo khoảng ngày / phim / phòng chiếu, có nút xuất file Excel; thêm **Ghế trống theo suất chiếu** (tổng ghế / đã bán / còn trống — đã bán chỉ tính vé đã thanh toán, ghế đang giữ tạm 5 phút chưa tính) và **Doanh số theo từng suất chiếu** (số vé + tiền vé từng suất, suất chưa bán vẫn hiện 0).
 - `/admin/hoa-don` — danh sách hóa đơn, có nút xuất file Excel; với đơn
   chuyển khoản đang chờ thì có nút **Xác nhận đã nhận tiền** / **Hủy**.
 
@@ -125,13 +130,32 @@ tài khoản admin**):
 - Áp dụng mã giảm giá khi khách thanh toán (đã có trang admin quản lý mã
   ở mục "Liệt kê mã giảm giá", nhưng trang xác nhận chưa có ô nhập mã và
   `BookingService` chưa trừ tiền theo mã)
-- Đánh giá phim (bảng `danh_gia`)
 - CRUD rạp / phòng chiếu (bảng `rap_chieu`, `phong_chieu`)
-- Thanh toán VietQR tự động (đã có: hiện mã VietQR để quét chuyển khoản,
-  cấu hình ở `utils/ThanhToanConfig.java`; nhân viên xác nhận đã nhận tiền
-  thủ công ở `/nhan-vien/hoa-don` (hoặc quản trị ở `/admin/hoa-don`).
-  Còn thiếu: hệ thống tự biết tiền đã về — cần tích hợp webhook ngân hàng
-  như Sepay/Casso, ngoài phạm vi đồ án)
+
+## 7. Tính năng mới (12/2026)
+
+- **Thanh toán tự động VNPay Sandbox (khách online):** đặt vé xong chuyển
+  sang trang VNPay, thanh toán bằng thẻ test NCB, đơn tự xác nhận khi
+  VNPay báo thành công (`controller/VNPayServlet.java` — 3 đường
+  `/vnpay-pay`, `/vnpay-return`, `/vnpay-ipn`; `utils/VNPayConfig.java`
+  + `utils/VNPayUtil.java` ký HMAC-SHA512). **Cần đăng ký mã merchant
+  test của riêng bạn** tại https://sandbox.vnpayment.vn/devreg/ rồi điền
+  vào `VNPayConfig` (xem `HUONG-DAN-VNPAY-SANDBOX.md`). Bán tại quầy
+  vẫn dùng VietQR + nhân viên xác nhận như cũ.
+- **Ghế trống theo suất chiếu (trang thống kê admin):** bảng tổng ghế /
+  đã bán / còn trống từng suất. **Đã bán chỉ tính vé đã thanh toán**,
+  ghế đang giữ tạm 5 phút chưa tính là đã bán.
+- **Doanh số theo từng suất chiếu (trang thống kê admin):** bảng số vé +
+  tiền vé từng suất, có dòng Tổng cộng; suất chưa bán vé nào vẫn hiện 0.
+- **Đánh giá phim:** trang chi tiết phim hiện điểm trung bình thật
+  (★ 4.5 — 12 đánh giá) thay cho badge tĩnh; khách đã đăng nhập gửi
+  được đánh giá 1–5 sao + nhận xét (mỗi tài khoản 1 phim 1 lần,
+  đánh giá lại thì cập nhật), bảng `danh_gia` đã có sẵn trong DB.
+- **Chatbox hỏi đáp:** nút tròn vàng 💬 góc dưới-phải mọi trang, trả lời
+  theo từ khóa (đặt vé, giá vé, VNPay, VietQR, hủy vé, lịch chiếu,
+  bắp nước, địa chỉ rạp, giờ mở cửa, tài khoản, liên hệ) — không gọi
+  API ngoài (`utils/ChatbotUtil.java` + `controller/ChatbotServlet.java`
+  + `web/includes/chatbox.jsp`).
 
 ## 6. Đưa lên mạng (thay vì localhost)
 

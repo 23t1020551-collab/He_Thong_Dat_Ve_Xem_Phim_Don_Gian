@@ -124,6 +124,90 @@
         </c:otherwise>
     </c:choose>
 
+    <%-- Ghe trong theo tung suat chieu (dung chung bo loc ngay/phim/phong o tren).
+         Cot Con trong in dam mau vang. Da ban chi tinh ve DA THANH TOAN. --%>
+    <h2 class="section-title">Ghế trống theo suất chiếu</h2>
+    <c:choose>
+        <c:when test="${empty gheTrong}">
+            <p class="text-muted">Không có suất chiếu nào trong khoảng đã chọn.</p>
+        </c:when>
+        <c:otherwise>
+            <div class="card card-cinema">
+            <div class="table-responsive">
+                <table class="table table-cinema">
+                    <thead>
+                        <tr><th>STT</th><th>Phim</th><th>Ngày</th><th>Giờ</th><th>Phòng</th><th>Rạp</th>
+                            <th class="text-end">Tổng ghế</th><th class="text-end">Đã bán</th><th class="text-end">Còn trống</th></tr>
+                    </thead>
+                    <tbody>
+                        <c:forEach var="g" items="${gheTrong}" varStatus="st">
+                            <tr>
+                                <td>${st.index + 1}</td>
+                                <td>${g.tenPhim}</td>
+                                <td><fmt:formatDate value="${g.ngayChieu}" pattern="dd/MM/yyyy"/></td>
+                                <td><fmt:formatDate value="${g.gioBatDau}" pattern="HH:mm"/></td>
+                                <td>${g.tenPhong}</td>
+                                <td>${g.tenRap}</td>
+                                <td class="text-end">${g.tongGhe}</td>
+                                <td class="text-end">${g.daBan}</td>
+                                <td class="text-end"><strong class="text-gold">${g.conTrong}</strong></td>
+                            </tr>
+                        </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+            </div>
+            <p class="text-muted-cinema small mt-2">Đã bán chỉ tính vé đã thanh toán; ghế đang giữ tạm 5 phút chưa tính là đã bán.</p>
+        </c:otherwise>
+    </c:choose>
+
+    <%-- Doanh so theo tung suat chieu (chi tinh tien ve, dung chung bo loc).
+         Suat chua ban ve nao van hien voi 0. Dong Tong cong cong dung so trong bang. --%>
+    <h2 class="section-title">Doanh số theo từng suất chiếu</h2>
+    <c:choose>
+        <c:when test="${empty doanhThuSuat}">
+            <p class="text-muted">Không có suất chiếu nào trong khoảng đã chọn.</p>
+        </c:when>
+        <c:otherwise>
+            <c:set var="tongVeSuat" value="0"/>
+            <c:set var="tongTienSuat" value="0"/>
+            <div class="card card-cinema">
+            <div class="table-responsive">
+                <table class="table table-cinema">
+                    <thead>
+                        <tr><th>STT</th><th>Phim</th><th>Ngày</th><th>Giờ</th><th>Phòng</th><th>Rạp</th>
+                            <th class="text-end">Số vé</th><th class="text-end">Doanh thu</th></tr>
+                    </thead>
+                    <tbody>
+                        <c:forEach var="s" items="${doanhThuSuat}" varStatus="st">
+                            <c:set var="tongVeSuat" value="${tongVeSuat + s.soVe}"/>
+                            <c:set var="tongTienSuat" value="${tongTienSuat + s.doanhThu}"/>
+                            <tr>
+                                <td>${st.index + 1}</td>
+                                <td>${s.tenPhim}</td>
+                                <td><fmt:formatDate value="${s.ngayChieu}" pattern="dd/MM/yyyy"/></td>
+                                <td><fmt:formatDate value="${s.gioBatDau}" pattern="HH:mm"/></td>
+                                <td>${s.tenPhong}</td>
+                                <td>${s.tenRap}</td>
+                                <td class="text-end">${s.soVe}</td>
+                                <td class="text-end"><fmt:formatNumber value="${s.doanhThu}" pattern="#,##0"/> đ</td>
+                            </tr>
+                        </c:forEach>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th></th><th>Tổng cộng</th><th></th><th></th><th></th><th></th>
+                            <th class="text-end">${tongVeSuat}</th>
+                            <th class="text-end"><fmt:formatNumber value="${tongTienSuat}" pattern="#,##0"/> đ</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            </div>
+            <p class="text-muted-cinema small mt-2">Bảng này chỉ tính tiền vé.</p>
+        </c:otherwise>
+    </c:choose>
+
     <%-- Xuất file Excel (CSV mở bằng Excel) với đúng bộ lọc đang chọn. --%>
     <div class="d-flex justify-content-end mt-4">
         <a class="btn btn-gold"
